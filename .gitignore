@@ -1,0 +1,9 @@
+weight/
+weight
+*.zip
+cache/
+cache
+datasets
+logs_PDFamily/
+__pycache__/
+*.pyc

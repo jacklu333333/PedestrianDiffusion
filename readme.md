@@ -179,9 +179,19 @@ failure it removes the partial environment automatically.
 
 ## Datasets
 
+The paper evaluates on four pedestrian inertial datasets. This release
+implements loaders for **RoNIN** and **RIDI** only; **OxIOD** and **TLIO** are
+excluded because of organizational authorization restrictions (see
+[Scope](#scope-of-this-release)).
+
 - [RoNIN](https://doi.org/10.20383/102.0543) — Wang et al., ICRA 2020.
 - [RIDI](https://www.kaggle.com/datasets/kmader/ridi-robust-imu-double-integration)
   — Yan, Shan & Furukawa, ECCV 2018.
+- [OxIOD](https://arxiv.org/abs/1809.07491) — Chen et al., 2018 (Oxford
+  Inertial Odometry Dataset; project page:
+  [deepio.cs.ox.ac.uk](http://deepio.cs.ox.ac.uk/)).
+- [TLIO](https://arxiv.org/abs/2007.01867) — Liu et al., RA-L 2020 (project
+  page: [cathias.github.io/TLIO](https://cathias.github.io/TLIO/)).
 
 Expected layout (relative to the repository root):
 
@@ -311,8 +321,9 @@ are logged under the run's TensorBoard log directory.
 ```
 
 Also cite the underlying datasets when using them: RoNIN
-(doi:[10.20383/102.0543](https://doi.org/10.20383/102.0543)) and RIDI (Yan,
-Shan & Furukawa, ECCV 2018).
+(doi:[10.20383/102.0543](https://doi.org/10.20383/102.0543)), RIDI (Yan,
+Shan & Furukawa, ECCV 2018), OxIOD (arXiv:[1809.07491](https://arxiv.org/abs/1809.07491)),
+and TLIO (doi:[10.1109/LRA.2020.3007421](https://doi.org/10.1109/LRA.2020.3007421)).
 
 ## License
 

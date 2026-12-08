@@ -137,6 +137,7 @@ higher than EqNIO's (4.57 m). Relative gain is
 ```text
 .
 ├── trainScript.py            # single entry point: training + evaluation
+├── export_onnx.py            # ONNX export + verification (see ONNX inference)
 ├── config.json               # default hyperparameters (auto-exposed as CLI flags)
 ├── envsetup.sh               # interactive conda environment installer (zsh)
 ├── utils/
@@ -230,23 +231,81 @@ Notes:
 
 ## Pretrained weights
 
-The repository does **not** ship any pretrained full-model checkpoint (`weight/`
-is git-ignored). One weight file is available for download:
+Pretrained weights are distributed as **GitHub Release assets** (no Google
+Drive required). The release contains:
 
-- `weight/VAESpectrum_weight.ckpt` — VAE spectrum-encoder weights referenced by
-  the default `config.json` (`vae_weight_path`). Download with
-  [`gdown`](https://github.com/wkentaro/gdown):
+| Asset | Description |
+|---|---|
+| `RoNIN_sole_weight.ckpt` | Full PedestrianDiffusion checkpoint trained on RoNINs (RoNIN Seen + Unseen) |
+| `hybrid_weight.ckpt` | Full PedestrianDiffusion checkpoint trained on the hybrid set (RoNIN + RIDI + OxIOD + TLIO) |
+| `VAESpectrum_weight.ckpt` | Consolidated single-file VAE spectrum-encoder weights (`config.json` → `vae_weight_path`) |
+| `PedestrianDiffusion_RoNIN.onnx` | ONNX export of the RoNIN checkpoint (see [ONNX inference](#onnx-inference)) |
+| `PedestrianDiffusion_hybrid.onnx` | ONNX export of the hybrid checkpoint (see [ONNX inference](#onnx-inference)) |
 
-  ```shell
-  gdown 1vQP0zt6s2oYgjrdWdDAqWg4m5zoYhjUn -O weight/VAESpectrum_weight.ckpt
-  ```
+Download all assets into `weight/` with the GitHub CLI:
 
-  or via `https://drive.google.com/file/d/1vQP0zt6s2oYgjrdWdDAqWg4m5zoYhjUn/view?usp=sharing`,
-  saving it as `weight/VAESpectrum_weight.ckpt`.
+```shell
+gh release download v1.0.0 -R jacklu333333/PedestrianDiffusion -D weight/
+```
 
-To resume training or fine-tune from a full model checkpoint you trained
-yourself, use `-w/--base_weight_path <ckpt>` (or the corresponding
-`base_weight_path` key in `config.json`).
+or from the browser at
+`https://github.com/jacklu333333/PedestrianDiffusion/releases/tag/v1.0.0`.
+
+The full-model checkpoints (~427 MB each) also carry the optimizer state and
+training loops; only `state_dict` + `hyper_parameters` are needed for inference.
+The VAE encoder weights are embedded in both full-model checkpoints;
+`VAESpectrum_weight.ckpt` is the consolidated single-file version that the
+default `config.json` references via `vae_weight_path`, so keep all five assets
+in `weight/` when training or evaluating with the default configuration. To
+evaluate a full checkpoint, point `-w/--base_weight_path` (or the corresponding
+`base_weight_path` key in `config.json`) at it.
+
+## ONNX inference
+
+`export_onnx.py` (repository root) regenerates the released ONNX files and
+verifies them against the official PyTorch pipeline:
+
+```shell
+python export_onnx.py --out release_assets/
+```
+
+The script rebuilds each model from its checkpoint's stored hyperparameters,
+loads the checkpoint strictly (`strict=True`), exports the deterministic
+single-step test-time denoising graph (opset 18), and compares onnxruntime
+against the official `sequential_forward` test path. Measured agreement:
+`max|ORT − PyTorch| = 6.8e-06` (RoNIN) and `1.8e-06` (hybrid).
+
+### Graph contract
+
+Inputs (batch-first, `B` dynamic):
+
+| Name | Type | Shape | Meaning |
+|---|---|---|---|
+| `dataX` | float32 | `[B, 6, 16, 8, 2]` | Input IMU window in the STFT domain: 6 channels (3 accel, 3 gyro), 16 frequency bins, 8 frames, real/imaginary parts |
+| `encoding` | float32 | `[B, 77, 512]` | CLIP text encoding of the dataset attributes (see `utils/data/encoding.py`) |
+| `timesteps` | int64 | `[B]` | Diffusion timestep; use `999` (the test-time setting, `target_time_steps = 1`) |
+| `noise` | float32 | `[B, 6, 16, 8, 2]` | Initial diffusion noise (`randn_like` in the PyTorch pipeline) |
+| `dataL` | int32 | `[B]` | Valid sample length per window (masks the output) |
+
+Output: `trajectory` float32 `[B, 6, 100]` — channels 0:3 are linear velocity
+(m/s), channels 3:6 are Euler-angle rate (rad/s) for the 100-frame window,
+zero-padded beyond each sample's `dataL`.
+
+Notes:
+
+- The graph consumes the **frequency-domain** contract directly: `dataX` is the
+  STFT spectrum the datamodule feeds the model, and `torch.stft`/`torch.istft`
+  are not ONNX-exportable in the current PyTorch release. The inverse STFT
+  (spectrum → time domain) is implemented as exact matrix multiplies extracted
+  from `torch.istft` and verified against it (max abs diff ≤ 2e-6).
+- The CLIP `attention_mask` is not a graph input: it is empirically inert for
+  this model (output diff 0.0 for all-ones, all-zeros, and heterogeneous
+  masks), and the exporter drops it as an unused input.
+- The VAE reparameterization sampling (`mu + eps * std`) is replaced by its
+  mean `mu` (deterministic). Measured effect on the output: ≤ 2.1e-3 max-abs.
+- The test-time scheduler step is exactly the identity for these checkpoints
+  (`sigmas = [4096, 0]`, `prediction_type = "sample"`), so the graph performs
+  a single denoising step with no scheduler state.
 
 ## Training
 

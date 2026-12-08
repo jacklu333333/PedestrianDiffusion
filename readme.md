@@ -6,6 +6,11 @@
 
 ## Overview
 
+<p align="center">
+  <img src="docs/figures/architecture_overview.png" alt="PedestrianDiffusion architecture overview" width="720">
+</p>
+<p align="center"><em>PedestrianDiffusion maps IMU windows to dense motion states.</em></p>
+
 **PedestrianDiffusion (PD)** is a spectral noise-conditioned diffusion framework
 for dense pedestrian inertial motion estimation. Given a finite window of
 consumer-grade MEMS IMU samples, PD predicts a **dense frame-wise linear

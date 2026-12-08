@@ -187,11 +187,44 @@ excluded because of organizational authorization restrictions (see
 - [RoNIN](https://doi.org/10.20383/102.0543) — Wang et al., ICRA 2020.
 - [RIDI](https://www.kaggle.com/datasets/kmader/ridi-robust-imu-double-integration)
   — Yan, Shan & Furukawa, ECCV 2018.
-- [OxIOD](https://arxiv.org/abs/1809.07491) — Chen et al., 2018 (Oxford
+- [OxIOD](https://forms.gle/wjE7u5AonoyyrgXJ7) — Chen et al., 2018 (Oxford
   Inertial Odometry Dataset; project page:
   [deepio.cs.ox.ac.uk](http://deepio.cs.ox.ac.uk/)).
-- [TLIO](https://arxiv.org/abs/2007.01867) — Liu et al., RA-L 2020 (project
-  page: [cathias.github.io/TLIO](https://cathias.github.io/TLIO/)).
+- [TLIO](https://drive.google.com/file/d/14YKW7PsozjHo_EdxivKvumsQB7JMw1eg/view?usp=share_link)
+  — Liu et al., RA-L 2020 (project page:
+  [cathias.github.io/TLIO](https://cathias.github.io/TLIO/)).
+
+Download the datasets and organize them as follows. RoNIN and TLIO ship with
+default train/val/test split lists; for RIDI (and OxIOD), copy the train, val,
+and test list files into the dataset directory:
+
+```text
+./datasets/RIDI
+├── datasets
+├── note.md
+├── test_list.txt
+├── train_list.txt
+└── val_list.txt
+
+./datasets/RoNIN
+├── CITATION.txt
+├── Data
+├── frdr-checksums-and-filetypes.md
+├── LICENSE.txt
+├── lists
+├── Pretrained_Models
+└── README.txt
+
+./datasets/TLIO
+└── tlio_golden
+
+./datasets/OxIOD
+├── datasets
+└── lists
+    ├── test_list.txt
+    ├── train_list.txt
+    └── val_list.txt
+```
 
 Expected layout (relative to the repository root):
 

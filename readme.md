@@ -184,68 +184,47 @@ implements loaders for **RoNIN** and **RIDI** only; **OxIOD** and **TLIO** are
 excluded because of organizational authorization restrictions (see
 [Scope](#scope-of-this-release)).
 
-- [RoNIN](https://doi.org/10.20383/102.0543) — Wang et al., ICRA 2020.
-- [RIDI](https://www.kaggle.com/datasets/kmader/ridi-robust-imu-double-integration)
-  — Yan, Shan & Furukawa, ECCV 2018.
-- [OxIOD](https://forms.gle/wjE7u5AonoyyrgXJ7) — Chen et al., 2018 (Oxford
-  Inertial Odometry Dataset; project page:
-  [deepio.cs.ox.ac.uk](http://deepio.cs.ox.ac.uk/)).
-- [TLIO](https://drive.google.com/file/d/14YKW7PsozjHo_EdxivKvumsQB7JMw1eg/view?usp=share_link)
-  — Liu et al., RA-L 2020 (project page:
-  [cathias.github.io/TLIO](https://cathias.github.io/TLIO/)).
+| Dataset | Source |
+|---|---|
+| RoNIN | Wang et al., ICRA 2020 — [doi:10.20383/102.0543](https://doi.org/10.20383/102.0543) |
+| RIDI | Yan, Shan & Furukawa, ECCV 2018 — [Kaggle](https://www.kaggle.com/datasets/kmader/ridi-robust-imu-double-integration) |
+| OxIOD | Chen et al., 2018 — [arXiv:1809.07491](https://arxiv.org/abs/1809.07491), [request form](https://forms.gle/wjE7u5AonoyyrgXJ7), project page [deepio.cs.ox.ac.uk](http://deepio.cs.ox.ac.uk/) |
+| TLIO | Liu et al., RA-L 2020 — [arXiv:2007.01867](https://arxiv.org/abs/2007.01867), [dataset release](https://drive.google.com/file/d/14YKW7PsozjHo_EdxivKvumsQB7JMw1eg/view?usp=share_link), project page [cathias.github.io/TLIO](https://cathias.github.io/TLIO/) |
 
-Download the datasets and organize them as follows. RoNIN and TLIO ship with
-default train/val/test split lists; for RIDI (and OxIOD), copy the train, val,
-and test list files into the dataset directory:
-
-```text
-./datasets/RIDI
-├── datasets
-├── note.md
-├── test_list.txt
-├── train_list.txt
-└── val_list.txt
-
-./datasets/RoNIN
-├── CITATION.txt
-├── Data
-├── frdr-checksums-and-filetypes.md
-├── LICENSE.txt
-├── lists
-├── Pretrained_Models
-└── README.txt
-
-./datasets/TLIO
-└── tlio_golden
-
-./datasets/OxIOD
-├── datasets
-└── lists
-    ├── test_list.txt
-    ├── train_list.txt
-    └── val_list.txt
-```
-
-Expected layout (relative to the repository root):
+Download the datasets and organize them under `datasets/` as follows. RoNIN and
+TLIO ship with default train/val/test split lists; for RIDI (and OxIOD), copy
+the train, val, and test list files into the dataset directory:
 
 ```text
 datasets/
-├── RoNIN/
-│   └── Data/                       # RoNIN raw sequences (a001_1, ...)
-└── RIDI/
+├── RoNIN/                          # loaders read the bundled split lists
+│   ├── Data/                        #   from utils/ronin/lists/ — nothing
+│   ├── lists/                        #   to copy here
+│   ├── CITATION.txt
+│   ├── LICENSE.txt
+│   ├── README.txt
+│   └── ...
+├── RIDI/
+│   ├── datasets/
+│   │   └── data_publish_v2/          # RIDI raw sequences
+│   ├── train_list.txt                # you provide these list files
+│   ├── val_list.txt
+│   └── test_list.txt
+├── TLIO/                             # paper-only (excluded from this release)
+│   └── tlio_golden/
+└── OxIOD/                              # paper-only (excluded from this release)
     ├── datasets/
-    │   └── data_publish_v2/         # RIDI raw sequences
-    ├── train_list.txt               # sequence-name lists you provide
-    ├── val_list.txt
-    └── test_list.txt
+    └── lists/
+        ├── train_list.txt
+        ├── val_list.txt
+        └── test_list.txt
 ```
+
+Notes:
 
 - The RoNIN train/val/test (seen and unseen) split lists are **bundled** in
   `utils/ronin/lists/` and loaded from there; only the raw `Data/` directory
   under `datasets/RoNIN/` is needed.
-- For RIDI, place `train_list.txt`, `val_list.txt`, and `test_list.txt`
-  directly in `datasets/RIDI/`, with the raw sequences under
-  `datasets/RIDI/datasets/data_publish_v2/`.
 - Decoded sequences are cached under `cache/ronin_minimal/` and CLIP assets
   under `cache/` on first run; these directories are created automatically.
 
